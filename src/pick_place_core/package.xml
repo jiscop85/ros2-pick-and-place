@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pick_place_core</name>
+  <version>0.1.0</version>
+  <description>Arm kinematics, motion planning, behaviour tree and cell simulation, without ROS</description>
+  <maintainer email="127202191+jiscop85@users.noreply.github.com">Arash Javadifar</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
