@@ -17,12 +17,15 @@ target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
 
-add_executable(trials apps/trials.cpp)
-target_link_libraries(trials PRIVATE ${PROJECT_NAME})
+find_package(Threads REQUIRED)
+foreach(app trials film)
+  add_executable(${app} apps/${app}.cpp)
+  target_link_libraries(${app} PRIVATE ${PROJECT_NAME} Threads::Threads)
+endforeach()
 
 install(DIRECTORY include/ DESTINATION include)
 install(TARGETS ${PROJECT_NAME} EXPORT export_${PROJECT_NAME} ARCHIVE DESTINATION lib LIBRARY DESTINATION lib)
-install(TARGETS trials DESTINATION lib/${PROJECT_NAME})
+install(TARGETS trials film DESTINATION lib/${PROJECT_NAME})
 ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 
 if(BUILD_TESTING)
