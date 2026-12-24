@@ -1,10 +1,13 @@
-// The simulated cell behind the interfaces of a real one: trajectory action, gripper action, joint states, detection
-// service. The task node cannot tell the difference.
+// The simulated cell behind the interfaces of a real one: trajectory action, gripper action, joint states, and a colour
+// and depth camera. The other nodes cannot tell the difference. Without the camera it offers the detection service
+// itself, from the true positions and with injected faults.
+#include <cstring>
 #include <memory>
 #include <optional>
 
 #include "control_msgs/action/follow_joint_trajectory.hpp"
 #include "control_msgs/action/gripper_command.hpp"
+#include "pick_place_core/camera.hpp"
 #include "pick_place_core/simulator.hpp"
 #include "pick_place_core/task.hpp"
 #include "pick_place_msgs/msg/part_array.hpp"
@@ -13,6 +16,8 @@
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_action/rclcpp_action.hpp"
 #include "rosgraph_msgs/msg/clock.hpp"
+#include "sensor_msgs/msg/camera_info.hpp"
+#include "sensor_msgs/msg/image.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "visualization_msgs/msg/marker_array.hpp"
 
@@ -41,12 +46,20 @@ class SimNode : public rclcpp::Node {
     states_ = create_publisher<sensor_msgs::msg::JointState>("joint_states", 10);
     truth_ = create_publisher<pick_place_msgs::msg::PartArray>("true_parts", 10);
     markers_ = create_publisher<visualization_msgs::msg::MarkerArray>("scene", 10);
-    detect_ = create_service<DetectParts>(
-        "detect_parts", [this](const std::shared_ptr<rclcpp::Service<DetectParts>> service,
-                               const std::shared_ptr<rmw_request_id_t> id, const DetectParts::Request::SharedPtr) {
-          sim_->start_detection();
-          answer_ = [service, id](DetectParts::Response& r) { service->send_response(*id, r); };
-        });
+    if (declare_parameter("camera", true)) {
+      const auto qos = rclcpp::SensorDataQoS().reliable();
+      colour_ = create_publisher<sensor_msgs::msg::Image>("camera/color/image_raw", qos);
+      depth_ = create_publisher<sensor_msgs::msg::Image>("camera/depth/image_raw", qos);
+      info_ = create_publisher<sensor_msgs::msg::CameraInfo>("camera/color/camera_info", qos);
+      noise_.seed(seed + 1);
+    } else {
+      detect_ = create_service<DetectParts>(
+          "detect_parts", [this](const std::shared_ptr<rclcpp::Service<DetectParts>> service,
+                                 const std::shared_ptr<rmw_request_id_t> id, const DetectParts::Request::SharedPtr) {
+            sim_->start_detection();
+            answer_ = [service, id](DetectParts::Response& r) { service->send_response(*id, r); };
+          });
+    }
     arm_ = rclcpp_action::create_server<FollowJointTrajectory>(
         this, "arm_controller/follow_joint_trajectory",
         [this](const rclcpp_action::GoalUUID&, FollowJointTrajectory::Goal::ConstSharedPtr goal) {
@@ -106,6 +119,7 @@ class SimNode : public rclcpp::Node {
     finish_gripper();
     finish_detection();
     if (++count_ % 10 == 0) publish_scene(now);
+    if (colour_ && count_ % 25 == 0) publish_images(now);  // 4 pictures per second
   }
 
   void finish_motion() {
@@ -146,6 +160,33 @@ class SimNode : public rclcpp::Node {
     answer_ = nullptr;
   }
 
+  void publish_images(const rclcpp::Time& now) {
+    const RgbdImage image =
+        render(camera_, cell_solids(cell_, sim_->parts(), sim_->joints(), sim_->gripper_width()), {}, noise_);
+    sensor_msgs::msg::CameraInfo info;
+    info.header.stamp = now;
+    info.header.frame_id = "camera_optical_frame";
+    info.width = static_cast<uint32_t>(camera_.width), info.height = static_cast<uint32_t>(camera_.height);
+    info.distortion_model = "plumb_bob";
+    info.d.assign(5, 0.0);
+    info.k = {camera_.fx, 0, camera_.cx, 0, camera_.fy, camera_.cy, 0, 0, 1};
+    info.r = {1, 0, 0, 0, 1, 0, 0, 0, 1};
+    info.p = {camera_.fx, 0, camera_.cx, 0, 0, camera_.fy, camera_.cy, 0, 0, 0, 1, 0};
+    info_->publish(info);
+    sensor_msgs::msg::Image m;
+    m.header = info.header;
+    m.width = info.width, m.height = info.height;
+    m.encoding = "rgb8";
+    m.step = 3 * m.width;
+    m.data = image.rgb;
+    colour_->publish(m);
+    m.encoding = "32FC1";
+    m.step = 4 * m.width;
+    m.data.resize(image.depth.size() * sizeof(float));
+    std::memcpy(m.data.data(), image.depth.data(), m.data.size());
+    depth_->publish(m);
+  }
+
   void publish_scene(const rclcpp::Time& now) {
     pick_place_msgs::msg::PartArray truth;
     visualization_msgs::msg::MarkerArray scene;
@@ -172,6 +213,10 @@ class SimNode : public rclcpp::Node {
   }
 
   Cell cell_ = standard_cell();
+  Camera camera_ = cell_camera();
+  std::mt19937 noise_;
+  rclcpp::Publisher<sensor_msgs::msg::Image>::SharedPtr colour_, depth_;
+  rclcpp::Publisher<sensor_msgs::msg::CameraInfo>::SharedPtr info_;
   std::unique_ptr<Simulator> sim_;
   rclcpp::Publisher<rosgraph_msgs::msg::Clock>::SharedPtr clock_;
   rclcpp::Publisher<sensor_msgs::msg::JointState>::SharedPtr states_;

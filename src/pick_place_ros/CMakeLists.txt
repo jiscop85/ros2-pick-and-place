@@ -24,13 +24,13 @@ target_include_directories(conversions PUBLIC include)
 target_link_libraries(conversions PUBLIC pick_place_core::pick_place_core ${pick_place_msgs_TARGETS}
   ${trajectory_msgs_TARGETS} rclcpp::rclcpp)
 
-foreach(node sim_node task_node)
+foreach(node sim_node task_node perception_node)
   add_executable(${node} src/${node}.cpp)
   target_link_libraries(${node} PRIVATE conversions rclcpp_action::rclcpp_action ${control_msgs_TARGETS}
     ${rosgraph_msgs_TARGETS} ${sensor_msgs_TARGETS} ${visualization_msgs_TARGETS})
 endforeach()
 
-install(TARGETS sim_node task_node DESTINATION lib/${PROJECT_NAME})
+install(TARGETS sim_node task_node perception_node DESTINATION lib/${PROJECT_NAME})
 install(DIRECTORY launch urdf rviz DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
@@ -42,7 +42,7 @@ if(BUILD_TESTING)
   target_compile_definitions(test_description PRIVATE URDF_FILE="${CMAKE_CURRENT_SOURCE_DIR}/urdf/arm.urdf")
   target_link_libraries(test_description conversions)
   ament_target_dependencies(test_description kdl_parser urdf)
-  add_launch_test(test/test_cell.py TIMEOUT 300)
+  add_launch_test(test/test_cell.py TIMEOUT 900)
 endif()
 
 ament_package()
