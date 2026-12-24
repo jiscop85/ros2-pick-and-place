@@ -54,7 +54,7 @@ struct Task::Implementation {
   std::map<int, Part> seen;  // latest detection of every part
   std::set<int> placed;
   std::optional<Part> held;
-  double grip_yaw{0};
+  bool detected{false};  // the part of the latest look was in the picture
   std::string planning_error;
   bt::NodePtr root;
   bt::Observer observer;
@@ -116,6 +116,16 @@ struct Task::Implementation {
                          nullptr});
   }
 
+  /// A condition that is part of the logic; its failure is not an event.
+  bt::NodePtr quiet(std::function<bool()> condition) {
+    return std::make_unique<bt::Action>(
+        "condition", bt::Action::Callbacks{nullptr,
+                                           [condition = std::move(condition)](std::string&) {
+                                             return condition() ? Status::kSuccess : Status::kFailure;
+                                           },
+                                           nullptr});
+  }
+
   /// Looks at the table. Succeeds if the part is seen; with ``at_place`` only if it is where it belongs.
   bt::NodePtr look(const std::string& name, int id, bool at_place) {
     return action(name, {[this] { robot.start_detection(); },
@@ -125,6 +135,7 @@ struct Task::Implementation {
                            if (status != Status::kSuccess) return status;
                            bool found = false;
                            for (const Part& part : parts) seen[part.id] = part, found |= part.id == id;
+                           detected = found;
                            reason = found ? "part is not at its place" : "part not detected";
                            if (!found || (at_place && !in_place(id))) return Status::kFailure;
                            if (at_place) placed.insert(id);
@@ -156,7 +167,6 @@ struct Task::Implementation {
     });
     for (size_t i = 0; i < std::min<size_t>(goals.size(), 3); ++i)
       if (auto path = plan(arm, s, now, goals[i].first, rng)) {
-        grip_yaw = goals[i].second;
         return path;
       }
     return std::nullopt;
@@ -178,8 +188,21 @@ struct Task::Implementation {
     };
     auto height = [this, id] { return seen.at(id).position.z; };
 
+    // The arm itself may hide the part from the camera. With recovery it then moves out of the way and looks again.
+    auto see = [&](const std::string& name, bool at_place) -> bt::NodePtr {
+      if (!recover) return look(name, id, at_place);
+      std::vector<bt::NodePtr> aside;
+      aside.push_back(quiet([this] { return !detected; }));
+      aside.push_back(again(motion("clear the view of" + n, [this, id] {
+        return plan(arm, scene(id, false), robot.joints(), cell.home, rng);
+      })));
+      aside.push_back(std::make_unique<bt::Retry>("again", 4, look(name, id, at_place)));
+      return std::make_unique<bt::Fallback>(
+          "see", bt::children(bt::NodePtr(std::make_unique<bt::Retry>("again", 2, look(name, id, at_place))),
+                              bt::NodePtr(std::make_unique<bt::Sequence>("from aside", std::move(aside)))));
+    };
+
     std::vector<bt::NodePtr> pick;
-    pick.push_back(again(look("look for" + n, id, false)));
     pick.push_back(gripper("open for" + n, kGripperOpen));
     pick.push_back(again(motion("move above" + n, [this, id, height] {
       const Part& part = seen.at(id);
@@ -209,9 +232,17 @@ struct Task::Implementation {
       held.reset();
       return vertical(id, height() + cell.approach);
     })));
-    pick.push_back(recover ? std::make_unique<bt::Retry>("again", 3, look("verify" + n, id, true))
-                           : look("verify" + n, id, true));
-    bt::NodePtr once = std::make_unique<bt::Sequence>("part" + n, std::move(pick));
+    pick.push_back(see("verify" + n, true));
+    bt::NodePtr work = std::make_unique<bt::Sequence>("work" + n, std::move(pick));
+    if (checks)  // after a failure the part may already be where it belongs
+      work = std::make_unique<bt::Fallback>("needed", bt::children(quiet([this, id] {
+                                                                     if (!in_place(id)) return false;
+                                                                     placed.insert(id);
+                                                                     return true;
+                                                                   }),
+                                                                   std::move(work)));
+    bt::NodePtr once =
+        std::make_unique<bt::Sequence>("part" + n, bt::children(see("look for" + n, false), std::move(work)));
 
     if (!checks) return keep_going(std::move(once));
     // After a failure: back to a safe height with an open gripper. Without local repair, all the way home.
