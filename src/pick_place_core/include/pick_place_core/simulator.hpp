@@ -4,6 +4,7 @@
 
 #include <functional>
 #include <random>
+#include <utility>
 #include <vector>
 
 #include "pick_place_core/robot.hpp"
@@ -21,6 +22,10 @@ struct Faults {
 class Simulator : public Robot {
  public:
   Simulator(std::vector<Part> parts, const Joints& start, const Faults& faults, unsigned seed);
+
+  /// Sees the parts from now on with ``detector``, for example a simulated camera, instead of the noisy true poses.
+  using Detector = std::function<std::vector<Part>(const Simulator&, std::mt19937&)>;
+  void use_detector(Detector detector) { detector_ = std::move(detector); }
 
   /// Moves the world forward.
   void step(double dt);
@@ -46,6 +51,7 @@ class Simulator : public Robot {
   double normal(double s) { return s > 0 ? std::normal_distribution<double>(0, s)(rng_) : 0.0; }
   bool happens(double probability) { return uniform(0, 1) < probability; }
   void close_on_part();
+  double held_width() const { return 2 * (across_length_ ? parts_[held_].half.x : parts_[held_].half.y); }
   void drop();
 
   Arm arm_;
@@ -59,6 +65,9 @@ class Simulator : public Robot {
   double motion_start_{0}, abort_at_{-1}, slip_at_{-1};
   bool moving_{false}, aborted_{false}, closed_{false};
   int held_{-1}, collisions_{0};
+  bool across_length_{false};  // the fingers hold the part across its x axis instead of its y axis
+  double off_centre_{0};       // distance of the held part's centre from the fingers, along the fingers
+  Detector detector_;
 };
 
 }  // namespace pick_place

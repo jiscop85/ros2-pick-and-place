@@ -25,36 +25,42 @@ void Simulator::step(double dt) {
   if (held_ >= 0) {
     Part& part = parts_[held_];
     const Pose tool = arm_.forward(q_);
-    if (target_width_ > 2 * part.half.y + 0.005) {
+    if (target_width_ > held_width() + 0.005) {
       if (tool.p.z > part.half.z + 0.02) {
         drop();  // let go in the air
       } else {
-        part.position = {tool.p.x, tool.p.y, part.half.z};
+        part.position.z = part.half.z;
         held_ = -1;
       }
     } else {
-      width_ = 2 * part.half.y;
-      part.position = tool.p;
-      part.yaw = std::atan2(tool.r(1, 0), tool.r(0, 0)) - kPi / 2;
+      width_ = held_width();
+      part.position = tool.p + tool.r * Vec3{0, off_centre_, 0};
+      part.yaw = std::atan2(tool.r(1, 0), tool.r(0, 0)) - (across_length_ ? 0 : kPi / 2);
     }
   }
 }
 
 void Simulator::close_on_part() {
-  // Parts are gripped across their y axis. The fingers close along the x axis of the tool.
+  // The fingers close along the x axis of the tool, across whichever side of the part is closer to that direction.
   const Pose tool = arm_.forward(q_);
   const double close_yaw = std::atan2(tool.r(1, 0), tool.r(0, 0));
   for (size_t i = 0; i < parts_.size(); ++i) {
     Part& part = parts_[i];
     const Vec3 d = rot_z(-close_yaw) * (part.position - tool.p);
-    const double turned = std::abs(std::remainder(part.yaw + kPi / 2 - close_yaw, kPi));
-    const bool in_reach = std::abs(d.y) < part.half.x + 0.01 && std::abs(d.z) < part.half.z;
-    if (!in_reach || std::abs(d.x) > part.half.y + kGripperOpen / 2 + 0.01) continue;
-    if (width_ > 2 * part.half.y + 2 * std::abs(d.x)) return;  // the fingers have not touched it yet
+    const double off_x = std::abs(std::remainder(part.yaw - close_yaw, kPi)), off_y = kPi / 2 - off_x;
+    const bool along_x = off_x < off_y;
+    const double turned = std::min(off_x, off_y), across = along_x ? part.half.x : part.half.y;
+    const double beside = along_x ? part.half.y : part.half.x;
+    const bool in_reach = std::abs(d.y) < beside + 0.01 && std::abs(d.z) < part.half.z;
+    if (!in_reach || std::abs(d.x) > across + kGripperOpen / 2 + 0.01) continue;
+    if (width_ > 2 * across + 2 * std::abs(d.x)) return;  // the fingers have not touched it yet
     closed_ = true;
-    if (std::abs(d.x) < kGripperOpen / 2 - part.half.y && turned < 0.25 && std::abs(d.y) < 0.6 * part.half.x) {
+    if (std::abs(d.x) < kGripperOpen / 2 - across && turned < 0.25 && std::abs(d.y) < 0.6 * beside) {
       held_ = static_cast<int>(i);
-    } else {  // a finger came down on the part or beside its centre: it is pushed away
+      across_length_ = along_x;
+      off_centre_ =
+          -d.y;  // closing centres the part between the fingers, but not along them; tool y points the other way
+    } else {     // a finger came down on the part or beside its centre: it is pushed away
       part.position = part.position + rot_z(close_yaw) * Vec3{std::copysign(0.012, d.x), 0, 0};
       part.yaw += uniform(-0.3, 0.3);
     }
@@ -112,12 +118,16 @@ void Simulator::start_gripper(double width) {
 }
 
 bt::Status Simulator::gripper_status() {
-  const bool done = held_ >= 0 ? target_width_ < 2 * parts_[held_].half.y : std::abs(width_ - target_width_) < 1e-6;
+  const bool done = held_ >= 0 ? target_width_ < held_width() : std::abs(width_ - target_width_) < 1e-6;
   return done ? bt::Status::kSuccess : bt::Status::kRunning;
 }
 
 bt::Status Simulator::detection_status(std::vector<Part>& parts) {
   if (time_ < detection_ready_) return bt::Status::kRunning;
+  if (detector_) {
+    parts = detector_(*this, rng_);
+    return bt::Status::kSuccess;
+  }
   parts.clear();
   for (Part part : parts_) {
     if (happens(faults_.missed_detection)) continue;
