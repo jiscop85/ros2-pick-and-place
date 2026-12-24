@@ -10,7 +10,7 @@ endif()
 find_package(ament_cmake REQUIRED)
 
 add_library(${PROJECT_NAME} src/geometry.cpp src/arm.cpp src/planning.cpp src/behaviour_tree.cpp src/simulator.cpp
-  src/task.cpp)
+  src/task.cpp src/camera.cpp src/perception.cpp)
 target_compile_options(${PROJECT_NAME} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -30,8 +30,10 @@ ament_export_targets(export_${PROJECT_NAME} HAS_LIBRARY_TARGET)
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_core test/test_core.cpp TIMEOUT 180)
-  target_link_libraries(test_core ${PROJECT_NAME})
+  foreach(name test_core test_perception)
+    ament_add_gtest(${name} test/${name}.cpp TIMEOUT 180)
+    target_link_libraries(${name} ${PROJECT_NAME})
+  endforeach()
 endif()
 
 ament_package()
