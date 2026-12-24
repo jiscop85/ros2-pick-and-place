@@ -1,313 +1,550 @@
-[
- {
-  "condition": "no faults",
-  "strategy": "script",
-  "trials": 1000,
-  "complete": 1000,
-  "parts_in_place": 3000,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.18,
-  "failures": {}
- },
- {
-  "condition": "no faults",
-  "strategy": "restart",
-  "trials": 1000,
-  "complete": 1000,
-  "parts_in_place": 3000,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.18,
-  "failures": {}
- },
- {
-  "condition": "no faults",
-  "strategy": "recover",
-  "trials": 1000,
-  "complete": 1000,
-  "parts_in_place": 3000,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.18,
-  "failures": {}
- },
- {
-  "condition": "wrong detection 10 %",
-  "strategy": "script",
-  "trials": 1000,
-  "complete": 763,
-  "parts_in_place": 2735,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.18,
-  "failures": {
-   "part is not at its place": 531
+{
+ "faults": [
+  {
+   "condition": "no faults",
+   "strategy": "script",
+   "trials": 1000,
+   "complete": 1000,
+   "parts_in_place": 3000,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.18,
+   "failures": {}
+  },
+  {
+   "condition": "no faults",
+   "strategy": "restart",
+   "trials": 1000,
+   "complete": 1000,
+   "parts_in_place": 3000,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.18,
+   "failures": {}
+  },
+  {
+   "condition": "no faults",
+   "strategy": "recover",
+   "trials": 1000,
+   "complete": 1000,
+   "parts_in_place": 3000,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.18,
+   "failures": {}
+  },
+  {
+   "condition": "wrong detection 10 %",
+   "strategy": "script",
+   "trials": 1000,
+   "complete": 763,
+   "parts_in_place": 2735,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.18,
+   "failures": {
+    "part is not at its place": 536
+   }
+  },
+  {
+   "condition": "wrong detection 10 %",
+   "strategy": "restart",
+   "trials": 1000,
+   "complete": 1000,
+   "parts_in_place": 3000,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.64,
+   "failures": {
+    "gripper closed without the part": 339,
+    "part is not at its place": 285
+   }
+  },
+  {
+   "condition": "wrong detection 10 %",
+   "strategy": "recover",
+   "trials": 1000,
+   "complete": 1000,
+   "parts_in_place": 3000,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.5,
+   "failures": {
+    "gripper closed without the part": 310,
+    "part is not at its place": 319
+   }
+  },
+  {
+   "condition": "missed detection 10 %",
+   "strategy": "script",
+   "trials": 1000,
+   "complete": 737,
+   "parts_in_place": 2712,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.16,
+   "failures": {
+    "part not detected": 556
+   }
+  },
+  {
+   "condition": "missed detection 10 %",
+   "strategy": "restart",
+   "trials": 1000,
+   "complete": 1000,
+   "parts_in_place": 3000,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.44,
+   "failures": {
+    "part not detected": 631
+   }
+  },
+  {
+   "condition": "missed detection 10 %",
+   "strategy": "recover",
+   "trials": 1000,
+   "complete": 1000,
+   "parts_in_place": 3000,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.38,
+   "failures": {
+    "part not detected": 652
+   }
+  },
+  {
+   "condition": "slipping part 10 %",
+   "strategy": "script",
+   "trials": 1000,
+   "complete": 531,
+   "parts_in_place": 2413,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.24,
+   "failures": {
+    "no collision-free path": 4,
+    "part is not at its place": 578,
+    "target not reachable": 5
+   }
+  },
+  {
+   "condition": "slipping part 10 %",
+   "strategy": "restart",
+   "trials": 1000,
+   "complete": 969,
+   "parts_in_place": 2969,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.98,
+   "failures": {
+    "part lost on the way": 978,
+    "target not reachable": 146
+   }
+  },
+  {
+   "condition": "slipping part 10 %",
+   "strategy": "recover",
+   "trials": 1000,
+   "complete": 967,
+   "parts_in_place": 2967,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.82,
+   "failures": {
+    "part lost on the way": 983,
+    "target not reachable": 624
+   }
+  },
+  {
+   "condition": "aborted motion 10 %",
+   "strategy": "script",
+   "trials": 1000,
+   "complete": 210,
+   "parts_in_place": 1631,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 20.96,
+   "failures": {
+    "controller aborted the motion": 1172,
+    "no collision-free path": 506,
+    "target not reachable": 2
+   }
+  },
+  {
+   "condition": "aborted motion 10 %",
+   "strategy": "restart",
+   "trials": 1000,
+   "complete": 946,
+   "parts_in_place": 2944,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 24.88,
+   "failures": {
+    "controller aborted the motion": 2342,
+    "no collision-free path": 108,
+    "target not reachable": 236
+   }
+  },
+  {
+   "condition": "aborted motion 10 %",
+   "strategy": "recover",
+   "trials": 1000,
+   "complete": 992,
+   "parts_in_place": 2989,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.38,
+   "failures": {
+    "controller aborted the motion": 2048,
+    "no collision-free path": 170,
+    "target not reachable": 100
+   }
+  },
+  {
+   "condition": "all of them 5 %",
+   "strategy": "script",
+   "trials": 1000,
+   "complete": 261,
+   "parts_in_place": 1771,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.1,
+   "failures": {
+    "controller aborted the motion": 744,
+    "no collision-free path": 295,
+    "part is not at its place": 307,
+    "part not detected": 228,
+    "target not reachable": 3
+   }
+  },
+  {
+   "condition": "all of them 5 %",
+   "strategy": "restart",
+   "trials": 1000,
+   "complete": 951,
+   "parts_in_place": 2951,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 25.06,
+   "failures": {
+    "controller aborted the motion": 1227,
+    "gripper closed without the part": 163,
+    "part is not at its place": 117,
+    "part lost on the way": 489,
+    "part not detected": 400,
+    "target not reachable": 204
+   }
+  },
+  {
+   "condition": "all of them 5 %",
+   "strategy": "recover",
+   "trials": 1000,
+   "complete": 981,
+   "parts_in_place": 2981,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.74,
+   "failures": {
+    "controller aborted the motion": 1083,
+    "gripper closed without the part": 146,
+    "no collision-free path": 6,
+    "part is not at its place": 140,
+    "part lost on the way": 487,
+    "part not detected": 314,
+    "target not reachable": 372
+   }
+  },
+  {
+   "condition": "all of them 10 %",
+   "strategy": "script",
+   "trials": 1000,
+   "complete": 56,
+   "parts_in_place": 1084,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.0,
+   "failures": {
+    "controller aborted the motion": 1141,
+    "no collision-free path": 357,
+    "part is not at its place": 390,
+    "part not detected": 405,
+    "target not reachable": 5
+   }
+  },
+  {
+   "condition": "all of them 10 %",
+   "strategy": "restart",
+   "trials": 1000,
+   "complete": 821,
+   "parts_in_place": 2809,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 29.92,
+   "failures": {
+    "controller aborted the motion": 3064,
+    "gripper closed without the part": 472,
+    "no collision-free path": 24,
+    "part is not at its place": 195,
+    "part lost on the way": 1013,
+    "part not detected": 1054,
+    "target not reachable": 412
+   }
+  },
+  {
+   "condition": "all of them 10 %",
+   "strategy": "recover",
+   "trials": 1000,
+   "complete": 946,
+   "parts_in_place": 2943,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 24.52,
+   "failures": {
+    "controller aborted the motion": 2528,
+    "gripper closed without the part": 386,
+    "no collision-free path": 187,
+    "part is not at its place": 297,
+    "part lost on the way": 1076,
+    "part not detected": 800,
+    "target not reachable": 968
+   }
   }
- },
- {
-  "condition": "wrong detection 10 %",
-  "strategy": "restart",
-  "trials": 1000,
-  "complete": 1000,
-  "parts_in_place": 3000,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.88,
-  "failures": {
-   "gripper closed without the part": 335,
-   "part is not at its place": 304
+ ],
+ "camera": [
+  {
+   "condition": "camera, exact calibration",
+   "strategy": "script",
+   "trials": 500,
+   "complete": 500,
+   "parts_in_place": 1500,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.22,
+   "failures": {}
+  },
+  {
+   "condition": "camera, exact calibration",
+   "strategy": "restart",
+   "trials": 500,
+   "complete": 500,
+   "parts_in_place": 1500,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.22,
+   "failures": {
+    "gripper closed without the part": 1
+   }
+  },
+  {
+   "condition": "camera, exact calibration",
+   "strategy": "recover",
+   "trials": 500,
+   "complete": 500,
+   "parts_in_place": 1500,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.22,
+   "failures": {
+    "gripper closed without the part": 1
+   }
+  },
+  {
+   "condition": "calibration 2 mm, 0.1°",
+   "strategy": "script",
+   "trials": 500,
+   "complete": 500,
+   "parts_in_place": 1500,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.16,
+   "failures": {}
+  },
+  {
+   "condition": "calibration 2 mm, 0.1°",
+   "strategy": "restart",
+   "trials": 500,
+   "complete": 500,
+   "parts_in_place": 1500,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.16,
+   "failures": {}
+  },
+  {
+   "condition": "calibration 2 mm, 0.1°",
+   "strategy": "recover",
+   "trials": 500,
+   "complete": 500,
+   "parts_in_place": 1500,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.16,
+   "failures": {}
+  },
+  {
+   "condition": "calibration 5 mm, 0.3°",
+   "strategy": "script",
+   "trials": 500,
+   "complete": 488,
+   "parts_in_place": 1480,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.08,
+   "failures": {
+    "part is not at its place": 23,
+    "part not detected": 20
+   }
+  },
+  {
+   "condition": "calibration 5 mm, 0.3°",
+   "strategy": "restart",
+   "trials": 500,
+   "complete": 492,
+   "parts_in_place": 1484,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.1,
+   "failures": {
+    "part is not at its place": 24,
+    "part not detected": 113
+   }
+  },
+  {
+   "condition": "calibration 5 mm, 0.3°",
+   "strategy": "recover",
+   "trials": 500,
+   "complete": 493,
+   "parts_in_place": 1487,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.1,
+   "failures": {
+    "part is not at its place": 43,
+    "part not detected": 505
+   }
+  },
+  {
+   "condition": "calibration 10 mm, 0.6°",
+   "strategy": "script",
+   "trials": 500,
+   "complete": 351,
+   "parts_in_place": 1192,
+   "wrong_success": 42,
+   "collisions": 0,
+   "median_time": 20.94,
+   "failures": {
+    "part is not at its place": 465,
+    "part not detected": 55
+   }
+  },
+  {
+   "condition": "calibration 10 mm, 0.6°",
+   "strategy": "restart",
+   "trials": 500,
+   "complete": 373,
+   "parts_in_place": 1233,
+   "wrong_success": 42,
+   "collisions": 0,
+   "median_time": 21.9,
+   "failures": {
+    "gripper closed without the part": 624,
+    "part is not at its place": 938,
+    "part not detected": 307
+   }
+  },
+  {
+   "condition": "calibration 10 mm, 0.6°",
+   "strategy": "recover",
+   "trials": 500,
+   "complete": 370,
+   "parts_in_place": 1227,
+   "wrong_success": 45,
+   "collisions": 0,
+   "median_time": 21.78,
+   "failures": {
+    "gripper closed without the part": 652,
+    "part is not at its place": 1837,
+    "part not detected": 1730
+   }
+  },
+  {
+   "condition": "2 mm, 0.1°, slip and abort 5 %",
+   "strategy": "script",
+   "trials": 500,
+   "complete": 175,
+   "parts_in_place": 970,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.1,
+   "failures": {
+    "controller aborted the motion": 396,
+    "no collision-free path": 32,
+    "part is not at its place": 166,
+    "part not detected": 27,
+    "target not reachable": 2
+   }
+  },
+  {
+   "condition": "2 mm, 0.1°, slip and abort 5 %",
+   "strategy": "restart",
+   "trials": 500,
+   "complete": 477,
+   "parts_in_place": 1477,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 24.06,
+   "failures": {
+    "controller aborted the motion": 607,
+    "part lost on the way": 269,
+    "target not reachable": 97
+   }
+  },
+  {
+   "condition": "2 mm, 0.1°, slip and abort 5 %",
+   "strategy": "recover",
+   "trials": 500,
+   "complete": 493,
+   "parts_in_place": 1493,
+   "wrong_success": 0,
+   "collisions": 0,
+   "median_time": 21.46,
+   "failures": {
+    "controller aborted the motion": 506,
+    "part lost on the way": 251,
+    "part not detected": 30,
+    "target not reachable": 140
+   }
   }
- },
- {
-  "condition": "wrong detection 10 %",
-  "strategy": "recover",
-  "trials": 1000,
-  "complete": 1000,
-  "parts_in_place": 3000,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.5,
-  "failures": {
-   "gripper closed without the part": 307,
-   "part is not at its place": 307
-  }
- },
- {
-  "condition": "missed detection 10 %",
-  "strategy": "script",
-  "trials": 1000,
-  "complete": 737,
-  "parts_in_place": 2712,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.16,
-  "failures": {
-   "part not detected": 556
-  }
- },
- {
-  "condition": "missed detection 10 %",
-  "strategy": "restart",
-  "trials": 1000,
-  "complete": 1000,
-  "parts_in_place": 3000,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.56,
-  "failures": {
-   "part not detected": 673
-  }
- },
- {
-  "condition": "missed detection 10 %",
-  "strategy": "recover",
-  "trials": 1000,
-  "complete": 1000,
-  "parts_in_place": 3000,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.38,
-  "failures": {
-   "part not detected": 664
-  }
- },
- {
-  "condition": "slipping part 10 %",
-  "strategy": "script",
-  "trials": 1000,
-  "complete": 531,
-  "parts_in_place": 2413,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.24,
-  "failures": {
-   "no collision-free path": 4,
-   "part is not at its place": 578,
-   "target not reachable": 5
-  }
- },
- {
-  "condition": "slipping part 10 %",
-  "strategy": "restart",
-  "trials": 1000,
-  "complete": 963,
-  "parts_in_place": 2963,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 25.16,
-  "failures": {
-   "part lost on the way": 1073,
-   "target not reachable": 178
-  }
- },
- {
-  "condition": "slipping part 10 %",
-  "strategy": "recover",
-  "trials": 1000,
-  "complete": 966,
-  "parts_in_place": 2966,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 24.0,
-  "failures": {
-   "part lost on the way": 1080,
-   "target not reachable": 656
-  }
- },
- {
-  "condition": "aborted motion 10 %",
-  "strategy": "script",
-  "trials": 1000,
-  "complete": 210,
-  "parts_in_place": 1631,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 20.96,
-  "failures": {
-   "controller aborted the motion": 1174,
-   "no collision-free path": 506,
-   "target not reachable": 2
-  }
- },
- {
-  "condition": "aborted motion 10 %",
-  "strategy": "restart",
-  "trials": 1000,
-  "complete": 944,
-  "parts_in_place": 2942,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 28.48,
-  "failures": {
-   "controller aborted the motion": 2937,
-   "no collision-free path": 108,
-   "target not reachable": 227
-  }
- },
- {
-  "condition": "aborted motion 10 %",
-  "strategy": "recover",
-  "trials": 1000,
-  "complete": 992,
-  "parts_in_place": 2989,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.38,
-  "failures": {
-   "controller aborted the motion": 2045,
-   "no collision-free path": 170,
-   "target not reachable": 100
-  }
- },
- {
-  "condition": "all of them 5 %",
-  "strategy": "script",
-  "trials": 1000,
-  "complete": 261,
-  "parts_in_place": 1773,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.1,
-  "failures": {
-   "controller aborted the motion": 745,
-   "no collision-free path": 295,
-   "part is not at its place": 303,
-   "part not detected": 227,
-   "target not reachable": 3
-  }
- },
- {
-  "condition": "all of them 5 %",
-  "strategy": "restart",
-  "trials": 1000,
-  "complete": 945,
-  "parts_in_place": 2945,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 30.32,
-  "failures": {
-   "controller aborted the motion": 1547,
-   "gripper closed without the part": 182,
-   "no collision-free path": 29,
-   "part is not at its place": 151,
-   "part lost on the way": 615,
-   "part not detected": 441,
-   "target not reachable": 233
-  }
- },
- {
-  "condition": "all of them 5 %",
-  "strategy": "recover",
-  "trials": 1000,
-  "complete": 981,
-  "parts_in_place": 2981,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 22.14,
-  "failures": {
-   "controller aborted the motion": 1134,
-   "gripper closed without the part": 152,
-   "no collision-free path": 29,
-   "part is not at its place": 134,
-   "part lost on the way": 516,
-   "part not detected": 346,
-   "target not reachable": 356
-  }
- },
- {
-  "condition": "all of them 10 %",
-  "strategy": "script",
-  "trials": 1000,
-  "complete": 56,
-  "parts_in_place": 1085,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 21.0,
-  "failures": {
-   "controller aborted the motion": 1141,
-   "no collision-free path": 358,
-   "part is not at its place": 386,
-   "part not detected": 404,
-   "target not reachable": 5
-  }
- },
- {
-  "condition": "all of them 10 %",
-  "strategy": "restart",
-  "trials": 1000,
-  "complete": 834,
-  "parts_in_place": 2824,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 42.14,
-  "failures": {
-   "controller aborted the motion": 4215,
-   "gripper closed without the part": 554,
-   "no collision-free path": 20,
-   "part is not at its place": 259,
-   "part lost on the way": 1452,
-   "part not detected": 1255,
-   "target not reachable": 344
-  }
- },
- {
-  "condition": "all of them 10 %",
-  "strategy": "recover",
-  "trials": 1000,
-  "complete": 948,
-  "parts_in_place": 2944,
-  "wrong_success": 0,
-  "collisions": 0,
-  "median_time": 25.84,
-  "failures": {
-   "controller aborted the motion": 2784,
-   "gripper closed without the part": 405,
-   "no collision-free path": 234,
-   "part is not at its place": 331,
-   "part lost on the way": 1204,
-   "part not detected": 842,
-   "target not reachable": 884
+ ],
+ "vision": {
+  "scenes": 2000,
+  "parts": 6000,
+  "found": 6000,
+  "position_mm": {
+   "median": 0.386,
+   "p95": 0.96,
+   "max": 1.87
+  },
+  "angle_deg": {
+   "median": 0.988,
+   "p95": 3.139,
+   "max": 6.805
+  },
+  "height_mm": {
+   "median": 0.11,
+   "p95": 0.311,
+   "max": 0.567
+  },
+  "length_mm": {
+   "median": 0.454,
+   "p95": 1.465,
+   "max": 3.383
+  },
+  "width_mm": {
+   "median": 0.51,
+   "p95": 1.638,
+   "max": 4.332
   }
  }
-]
+}

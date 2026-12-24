@@ -1,4 +1,5 @@
-// Renders one run of the task by sphere tracing the same shapes that the collision check uses.
+// Renders one run of the task with the camera by sphere tracing the same shapes that the collision check uses. After
+// every picture comes the picture of the robot's own camera, 640 x 480.
 //   film <seed> <fault probability> <width> <height> <seconds per frame>   > frames.rgb   2> captions.txt
 #include <algorithm>
 #include <cstdint>
@@ -6,6 +7,7 @@
 #include <cstdlib>
 #include <thread>
 
+#include "pick_place_core/perception.hpp"
 #include "pick_place_core/simulator.hpp"
 #include "pick_place_core/task.hpp"
 
@@ -130,8 +132,16 @@ int main(int argc, char** argv) {
   const int w = std::atoi(argv[3]), h = std::atoi(argv[4]);
   const Cell cell = standard_cell();
   std::mt19937 rng(seed);
-  Simulator sim(random_parts(rng), cell.home, {0.0015, p, p, p, p}, seed);
+  Simulator sim(random_parts(rng), cell.home, {0, 0, 0, p, p}, seed);
   sim.watch(cell.obstacles);
+  const Camera camera = cell_camera();
+  std::vector<Part> found;
+  int looks = 0;
+  sim.use_detector([&](const Simulator& s, std::mt19937& noise) {
+    const auto solids = cell_solids(cell, s.parts(), s.joints(), s.gripper_width());
+    ++looks;
+    return found = find_parts(render(camera, solids, {}, noise), camera, {}, s.joints()).parts;
+  });
   Task task(sim, cell, Strategy::kRecover, seed);
   std::vector<uint8_t> image(static_cast<size_t>(3 * w * h));
   double next = 0;
@@ -147,6 +157,23 @@ int main(int argc, char** argv) {
       if (w > 0) {
         render(shapes(sim, cell), w, h, image);
         std::fwrite(image.data(), 1, image.size(), stdout);
+        const auto solids = cell_solids(cell, sim.parts(), sim.joints(), sim.gripper_width());
+        std::mt19937 noise(static_cast<unsigned>(1000 * sim.now()));
+        const auto view = pick_place::render(camera, solids, {0.02, 1, 0.02, 0}, noise).rgb;
+        std::fwrite(view.data(), 1, view.size(), stdout);
+        // corners of the parts found by the latest look, in pixels of the camera
+        std::fprintf(stderr, "%.2f\tfound\t%d\t", sim.now(), looks);
+        for (const Part& part : found) {
+          std::fprintf(stderr, "%d", part.id);
+          for (int c = 0; c < 8; ++c) {
+            const Vec3 corner{c & 1 ? part.half.x : -part.half.x, c & 2 ? part.half.y : -part.half.y,
+                              c & 4 ? part.half.z : -part.half.z};
+            const Vec3 q = camera.pose.r.transpose() * (part.position + rot_z(part.yaw) * corner - camera.pose.p);
+            std::fprintf(stderr, " %.1f %.1f", camera.cx + camera.fx * q.x / q.z, camera.cy + camera.fy * q.y / q.z);
+          }
+          std::fprintf(stderr, ";");
+        }
+        std::fprintf(stderr, "\n");
       }
       next += frame;
     }
